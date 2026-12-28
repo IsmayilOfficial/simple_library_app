@@ -28,6 +28,7 @@ export interface Book {
   isbn: string;
   genreIds: number[];
   languageId: number | null;
+  coverImage?: string | null;
 }
 
 export interface BookInstance {
@@ -42,9 +43,11 @@ export interface BookInstance {
 export interface UserAccount {
   username: string;
   password: string;
+  fullName: string;
   email: string;
   is_staff: boolean;
   can_mark_returned: boolean;
+  createdAt: string;
 }
 
 const LOAN_STATUS_LABELS: Record<LoanStatus, string> = {
@@ -54,7 +57,7 @@ const LOAN_STATUS_LABELS: Record<LoanStatus, string> = {
   r: 'Reserved',
 };
 
-function addDaysISO(days: number): string {
+export function addDaysISO(days: number): string {
   const date = new Date();
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
@@ -78,7 +81,9 @@ export function formatAuthorName(author: Author | null | undefined): string {
   return `${author.last_name}, ${author.first_name}`;
 }
 
-// In-memory data stores (replaces Django ORM + SQLite/Postgres)
+export const HERO_IMAGE_PATH = '/assets/images/hero_reading_room_1798436395702.jpg';
+
+// In-memory data stores
 export const genres = new Map<number, Genre>([
   [1, { id: 1, name: 'Science Fiction' }],
   [2, { id: 2, name: 'Fantasy' }],
@@ -110,10 +115,11 @@ export const books = new Map<number, Book>([
       title: 'The Name of the Wind',
       authorId: 1,
       summary:
-        'Told in Kvothe\'s own voice, this is the tale of the magically gifted young man who grows to be the most notorious wizard his world has ever seen.',
+        "Told in Kvothe's own voice, this is the tale of the magically gifted young man who grows to be the most notorious wizard his world has ever seen.",
       isbn: '9780756404741',
       genreIds: [2],
       languageId: 1,
+      coverImage: '/assets/images/cover_name_of_wind_1798436394126.jpg',
     },
   ],
   [
@@ -127,6 +133,7 @@ export const books = new Map<number, Book>([
       isbn: '9780553293357',
       genreIds: [1],
       languageId: 1,
+      coverImage: '/assets/images/cover_foundation_1798436395710.jpg',
     },
   ],
   [
@@ -140,6 +147,7 @@ export const books = new Map<number, Book>([
       isbn: '9780062693662',
       genreIds: [4, 3],
       languageId: 1,
+      coverImage: '/assets/images/cover_orient_express_1798436395161.jpg',
     },
   ],
   [
@@ -153,6 +161,7 @@ export const books = new Map<number, Book>([
       isbn: '9780547773742',
       genreIds: [2, 3],
       languageId: 1,
+      coverImage: '/assets/images/cover_earthsea_1798436395726.jpg',
     },
   ],
   [
@@ -166,6 +175,7 @@ export const books = new Map<number, Book>([
       isbn: '9781400079278',
       genreIds: [2, 3],
       languageId: 3,
+      coverImage: '/assets/images/cover_kafka_shore_1798436395759.jpg',
     },
   ],
 ]);
@@ -227,6 +237,17 @@ export const bookInstances = new Map<string, BookInstance>([
     },
   ],
   [
+    'a1b2c3d4-1111-4000-8000-000000000009',
+    {
+      id: 'a1b2c3d4-1111-4000-8000-000000000009',
+      bookId: 3,
+      imprint: 'Collins Crime Club Archival Print, 2011',
+      due_back: null,
+      borrower: null,
+      status: 'a',
+    },
+  ],
+  [
     'a1b2c3d4-1111-4000-8000-000000000006',
     {
       id: 'a1b2c3d4-1111-4000-8000-000000000006',
@@ -249,6 +270,17 @@ export const bookInstances = new Map<string, BookInstance>([
     },
   ],
   [
+    'a1b2c3d4-1111-4000-8000-000000000010',
+    {
+      id: 'a1b2c3d4-1111-4000-8000-000000000010',
+      bookId: 5,
+      imprint: 'Harvill Secker First Clothbound, 2005',
+      due_back: null,
+      borrower: null,
+      status: 'a',
+    },
+  ],
+  [
     'a1b2c3d4-1111-4000-8000-000000000008',
     {
       id: 'a1b2c3d4-1111-4000-8000-000000000008',
@@ -267,9 +299,11 @@ export const users = new Map<string, UserAccount>([
     {
       username: 'librarian',
       password: 'librarian123',
+      fullName: 'Clara Vance',
       email: 'librarian@locallibrary.example',
       is_staff: true,
       can_mark_returned: true,
+      createdAt: '2025-09-14',
     },
   ],
   [
@@ -277,9 +311,11 @@ export const users = new Map<string, UserAccount>([
     {
       username: 'reader',
       password: 'reader123',
+      fullName: 'Julian Mercer',
       email: 'reader@locallibrary.example',
       is_staff: false,
       can_mark_returned: false,
+      createdAt: '2026-01-08',
     },
   ],
 ]);
@@ -316,16 +352,21 @@ export function createBook(data: Omit<Book, 'id'>): Book {
 }
 
 export function updateBook(id: number, data: Omit<Book, 'id'>): Book | null {
-  if (!books.has(id)) return null;
-  const updated: Book = { id, ...data };
+  const existing = books.get(id);
+  if (!existing) return null;
+  const updated: Book = {
+    id,
+    ...data,
+    coverImage: data.coverImage !== undefined ? data.coverImage : existing.coverImage,
+  };
   books.set(id, updated);
   return updated;
 }
 
 export function deleteBook(id: number): boolean {
-  for (const instance of bookInstances.values()) {
+  for (const [instId, instance] of bookInstances.entries()) {
     if (instance.bookId === id) {
-      instance.bookId = null;
+      bookInstances.delete(instId);
     }
   }
   return books.delete(id);
@@ -335,6 +376,74 @@ export function createBookInstance(data: Omit<BookInstance, 'id'>): BookInstance
   const instance: BookInstance = { id: crypto.randomUUID(), ...data };
   bookInstances.set(instance.id, instance);
   return instance;
+}
+
+export function updateBookInstance(id: string, data: Omit<BookInstance, 'id'>): BookInstance | null {
+  if (!bookInstances.has(id)) return null;
+  const updated: BookInstance = { id, ...data };
+  bookInstances.set(id, updated);
+  return updated;
+}
+
+export function deleteBookInstance(id: string): boolean {
+  return bookInstances.delete(id);
+}
+
+export function borrowBookInstance(id: string, username: string): { ok: boolean; error?: string; instance?: BookInstance } {
+  const inst = bookInstances.get(id);
+  if (!inst) return { ok: false, error: 'Book copy not found.' };
+  if (inst.status !== 'a') return { ok: false, error: 'This copy is not currently available to borrow.' };
+  inst.status = 'o';
+  inst.borrower = username;
+  inst.due_back = addDaysISO(14);
+  return { ok: true, instance: inst };
+}
+
+export function returnBookInstance(id: string): { ok: boolean; error?: string; instance?: BookInstance } {
+  const inst = bookInstances.get(id);
+  if (!inst) return { ok: false, error: 'Book copy not found.' };
+  inst.status = 'a';
+  inst.borrower = null;
+  inst.due_back = null;
+  return { ok: true, instance: inst };
+}
+
+export function createUserAccount(data: Omit<UserAccount, 'createdAt'>): { ok: boolean; error?: string; user?: UserAccount } {
+  const normalized = data.username.trim();
+  if (!normalized || !/^[a-zA-Z0-9_.-]{3,32}$/.test(normalized)) {
+    return { ok: false, error: 'Username must be 3–32 characters (letters, numbers, _, ., -).' };
+  }
+  if (users.has(normalized)) {
+    return { ok: false, error: 'That username is already taken.' };
+  }
+  const user: UserAccount = {
+    ...data,
+    username: normalized,
+    createdAt: todayISO(),
+  };
+  users.set(normalized, user);
+  return { ok: true, user };
+}
+
+export function toggleUserStaffRole(username: string): UserAccount | null {
+  const user = users.get(username);
+  if (!user) return null;
+  const nextStaff = !user.is_staff;
+  user.is_staff = nextStaff;
+  user.can_mark_returned = nextStaff;
+  return user;
+}
+
+export function deleteUserAccount(username: string): boolean {
+  if (!users.has(username)) return false;
+  for (const inst of bookInstances.values()) {
+    if (inst.borrower === username) {
+      inst.status = 'a';
+      inst.borrower = null;
+      inst.due_back = null;
+    }
+  }
+  return users.delete(username);
 }
 
 export interface PaginationResult<T> {

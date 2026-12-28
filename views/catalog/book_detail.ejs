@@ -1,24 +1,152 @@
 <%- include('../partials/header') %>
 
-<h1>Title: <%= book.title %></h1>
-
-<p><strong>Author:</strong> <% if (book.author) { %><a href="/catalog/author/<%= book.author.id %>"><%= book.authorName %></a><% } else { %>Unknown<% } %></p>
-<p><strong>Summary:</strong> <%= book.summary %></p>
-<p><strong>ISBN:</strong> <%= book.isbn %></p>
-<p><strong>Language:</strong> <%= book.languageName %></p>
-<p><strong>Genre:</strong> <%= book.genreDisplay %></p>
-
-<div style="margin-left:20px;margin-top:20px">
-<h4>Copies</h4>
-
-<% for (const copy of book.copies) { %>
-<hr>
-<p class="<%= copy.status === 'a' ? 'text-success' : (copy.status === 'd' ? 'text-danger' : 'text-warning') %>"><%= copy.statusDisplay %></p>
-<% if (copy.status !== 'a') { %><p><strong>Due to be returned:</strong> <%= copy.due_back || 'N/A' %></p><% } %>
-<p><strong>Imprint:</strong> <%= copy.imprint %></p>
-<p class="text-muted"><strong>Id:</strong> <%= copy.id %></p>
-
-<% } %>
+<div class="mb-6 flex items-center justify-between gap-4 text-xs text-stone-600">
+  <a href="/catalog/books/" class="hover:text-stone-900 hover:underline underline-offset-4">&larr; Back to Catalog</a>
+  <% if (user && user.can_mark_returned) { %>
+    <div class="flex items-center gap-3">
+      <a href="/catalog/book/<%= book.id %>/update/" class="px-3.5 py-1.5 font-medium text-stone-900 border border-stone-300 bg-white rounded-md hover:bg-limestone transition-colors whitespace-nowrap shrink-0">Edit Book</a>
+      <a href="/catalog/book/<%= book.id %>/delete/" class="px-3.5 py-1.5 font-medium text-red-800 border border-red-300 bg-white rounded-md hover:bg-red-50 transition-colors whitespace-nowrap shrink-0">Delete Book</a>
+    </div>
+  <% } %>
 </div>
+
+<!-- Book Monograph Presentation -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 pb-10 border-b border-parchment">
+  <div class="lg:col-span-4">
+    <div class="aspect-[3/4] border border-parchment bg-limestone overflow-hidden">
+      <% if (book.coverImage) { %>
+        <img src="<%= book.coverImage %>" alt="Hardcover edition of <%= book.title %>" referrerpolicy="no-referrer" class="w-full h-full object-cover">
+      <% } else { %>
+        <div class="w-full h-full p-8 flex flex-col justify-between bg-limestone">
+          <span class="font-mono text-xs uppercase tracking-widest text-stone-500"><%= book.genreDisplay %></span>
+          <div>
+            <h2 class="font-serif text-2xl font-semibold text-stone-900 leading-snug mb-2"><%= book.title %></h2>
+            <p class="text-sm text-stone-600"><%= book.authorName %></p>
+          </div>
+          <span class="font-mono text-xs text-stone-500">ISBN <%= book.isbn %></span>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="lg:col-span-8 flex flex-col justify-between">
+    <div>
+      <p class="text-xs uppercase tracking-widest text-stone-500 mb-2">
+        <%= book.genreDisplay %> <span aria-hidden="true">·</span> <%= book.languageName %>
+      </p>
+      <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-stone-900 mb-3"><%= book.title %></h1>
+      <p class="text-base text-stone-700 mb-6">
+        By
+        <% if (book.author) { %>
+          <a href="/catalog/author/<%= book.author.id %>" class="font-medium text-forest hover:underline underline-offset-4"><%= book.authorName %></a>
+        <% } else { %>
+          <span><%= book.authorName %></span>
+        <% } %>
+      </p>
+
+      <p class="text-base text-stone-800 leading-relaxed max-w-2xl mb-8"><%= book.summary %></p>
+    </div>
+
+    <dl class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-parchment text-sm">
+      <div>
+        <dt class="text-xs uppercase tracking-widest text-stone-500 mb-1">ISBN-13</dt>
+        <dd class="font-mono tabular-nums text-stone-900"><%= book.isbn %></dd>
+      </div>
+      <div>
+        <dt class="text-xs uppercase tracking-widest text-stone-500 mb-1">Language</dt>
+        <dd class="text-stone-900"><%= book.languageName %></dd>
+      </div>
+      <div>
+        <dt class="text-xs uppercase tracking-widest text-stone-500 mb-1">Holdings</dt>
+        <dd class="font-mono tabular-nums text-stone-900">
+          <%= book.availableCopies %> available of <%= book.totalCopies %> <%= book.totalCopies === 1 ? 'copy' : 'copies' %>
+        </dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<!-- Physical Copies & Circulation Actions -->
+<section class="pt-10">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+      <h2 class="font-serif text-2xl font-semibold text-stone-900">Physical Copies</h2>
+      <p class="text-xs text-stone-600 mt-1">Borrow an available copy immediately for a 14-day loan, or return an active checkout.</p>
+    </div>
+    <% if (user && user.can_mark_returned) { %>
+      <a href="/catalog/book/<%= book.id %>/copy/create/" class="px-4 py-2 text-xs font-medium text-white bg-forest rounded-md hover:bg-forest-hover transition-colors whitespace-nowrap shrink-0">
+        Add Copy
+      </a>
+    <% } %>
+  </div>
+
+  <% if (book.copies && book.copies.length > 0) { %>
+    <div class="border border-parchment bg-white divide-y divide-parchment">
+      <% for (const copy of book.copies) { %>
+        <div class="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+              <span class="font-medium <%= copy.status === 'a' ? 'text-forest' : (copy.status === 'd' || copy.is_overdue ? 'text-red-800' : 'text-bronze') %>">
+                <%= copy.statusDisplay %><%= copy.status === 'o' && copy.is_overdue ? ' (Overdue)' : '' %>
+              </span>
+              <span aria-hidden="true" class="text-stone-300">·</span>
+              <span class="text-stone-900 font-medium"><%= copy.imprint %></span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-600">
+              <span class="font-mono">Copy ID: <%= copy.id %></span>
+              <% if (copy.status !== 'a' && copy.due_back) { %>
+                <span aria-hidden="true">·</span>
+                <span class="font-mono tabular-nums">Due: <%= copy.due_back %></span>
+              <% } %>
+              <% if (copy.borrower && (user && (user.can_mark_returned || user.username === copy.borrower))) { %>
+                <span aria-hidden="true">·</span>
+                <span>Borrower: @<%= copy.borrower %></span>
+              <% } %>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <% if (copy.status === 'a') { %>
+              <form action="/catalog/copy/<%= copy.id %>/borrow/" method="post" class="inline">
+                <input type="hidden" name="next" value="/catalog/book/<%= book.id %>">
+                <button type="submit" class="px-4 py-2 text-xs font-medium text-white bg-forest rounded-md hover:bg-forest-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer">
+                  <%= user ? 'Borrow Copy' : 'Sign In to Borrow' %>
+                </button>
+              </form>
+            <% } else if (copy.status === 'o' && user && (user.can_mark_returned || user.username === copy.borrower)) { %>
+              <form action="/catalog/copy/<%= copy.id %>/return/" method="post" class="inline">
+                <input type="hidden" name="next" value="/catalog/book/<%= book.id %>">
+                <button type="submit" class="px-4 py-2 text-xs font-medium text-stone-900 border border-stone-300 bg-limestone rounded-md hover:bg-parchment transition-colors whitespace-nowrap shrink-0 cursor-pointer">
+                  Return Book
+                </button>
+              </form>
+            <% } %>
+
+            <% if (user && user.can_mark_returned) { %>
+              <% if (copy.status === 'o') { %>
+                <a href="/catalog/book/<%= copy.id %>/renew/" class="px-3.5 py-2 text-xs font-medium text-stone-900 border border-stone-300 bg-white rounded-md hover:bg-limestone transition-colors whitespace-nowrap shrink-0">
+                  Renew
+                </a>
+              <% } %>
+              <a href="/catalog/copy/<%= copy.id %>/update/" class="px-3.5 py-2 text-xs font-medium text-stone-900 border border-stone-300 bg-white rounded-md hover:bg-limestone transition-colors whitespace-nowrap shrink-0">
+                Edit Copy
+              </a>
+              <form action="/catalog/copy/<%= copy.id %>/delete/" method="post" class="inline">
+                <button type="submit" class="px-3.5 py-2 text-xs font-medium text-red-800 border border-red-200 bg-white rounded-md hover:bg-red-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer">
+                  Delete
+                </button>
+              </form>
+            <% } %>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  <% } else { %>
+    <div class="border border-parchment bg-limestone/60 p-8 text-center text-sm text-stone-600">
+      No physical copies are currently cataloged for this title.
+    </div>
+  <% } %>
+</section>
 
 <%- include('../partials/footer') %>

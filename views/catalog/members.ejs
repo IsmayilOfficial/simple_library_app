@@ -1,0 +1,112 @@
+<%- include('../partials/header') %>
+
+<div class="pb-6 border-b border-parchment flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+  <div>
+    <p class="text-xs uppercase tracking-widest text-stone-500 mb-1">Staff Workspace</p>
+    <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-stone-900">Member Accounts</h1>
+  </div>
+
+  <div class="flex items-center gap-1 p-1 bg-limestone border border-parchment rounded-md self-start sm:self-auto">
+    <a href="/catalog/borrowed/" class="px-3 py-1.5 text-xs font-medium rounded text-stone-600 hover:text-stone-900 transition-colors whitespace-nowrap shrink-0">
+      All Loans
+    </a>
+    <a href="/catalog/borrowed/?overdue=1" class="px-3 py-1.5 text-xs font-medium rounded text-stone-600 hover:text-stone-900 transition-colors whitespace-nowrap shrink-0">
+      Overdue Only
+    </a>
+    <a href="/catalog/members/" class="px-3 py-1.5 text-xs font-medium rounded bg-white text-stone-900 shadow-xs transition-colors whitespace-nowrap shrink-0">
+      Member Accounts
+    </a>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-8">
+  <!-- Member Directory Table -->
+  <section class="lg:col-span-8">
+    <h2 class="font-serif text-xl font-semibold text-stone-900 mb-4">Registered Accounts (<span class="font-mono tabular-nums"><%= members.length %></span>)</h2>
+
+    <div class="border border-parchment bg-white overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="border-b border-parchment bg-limestone/60 text-xs uppercase tracking-wider text-stone-600">
+            <th class="py-3 px-4 font-medium">Member</th>
+            <th class="py-3 px-4 font-medium">Role</th>
+            <th class="py-3 px-4 font-medium">Loans</th>
+            <th class="py-3 px-4 font-medium text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-parchment">
+          <% for (const m of members) { %>
+            <tr class="hover:bg-limestone/30 transition-colors">
+              <td class="py-4 px-4">
+                <p class="font-medium text-stone-900"><%= m.fullName %></p>
+                <p class="text-xs text-stone-500 font-mono">@<%= m.username %> · <%= m.email %></p>
+              </td>
+              <td class="py-4 px-4 text-xs">
+                <span class="<%= m.is_staff ? 'text-forest font-medium' : 'text-stone-600' %>">
+                  <%= m.is_staff ? 'Librarian (Staff)' : 'Member' %>
+                </span>
+              </td>
+              <td class="py-4 px-4 font-mono tabular-nums text-xs text-stone-700">
+                <%= m.activeLoans %> active<%= m.overdueCount > 0 ? ` · ${m.overdueCount} overdue` : '' %>
+              </td>
+              <td class="py-4 px-4 text-right">
+                <% if (user && user.username === m.username) { %>
+                  <span class="text-xs text-stone-500">Current session</span>
+                <% } else { %>
+                  <div class="inline-flex items-center gap-2">
+                    <form action="/catalog/members/<%= encodeURIComponent(m.username) %>/toggle-role/" method="post" class="inline">
+                      <button type="submit" class="px-3 py-1.5 text-xs font-medium text-stone-900 border border-stone-300 bg-white rounded-md hover:bg-limestone whitespace-nowrap shrink-0 cursor-pointer">
+                        <%= m.is_staff ? 'Set Member' : 'Make Staff' %>
+                      </button>
+                    </form>
+                    <form action="/catalog/members/<%= encodeURIComponent(m.username) %>/delete/" method="post" class="inline">
+                      <button type="submit" class="px-3 py-1.5 text-xs font-medium text-red-800 border border-red-200 bg-white rounded-md hover:bg-red-50 whitespace-nowrap shrink-0 cursor-pointer">
+                        Remove
+                      </button>
+                    </form>
+                  </div>
+                <% } %>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Create New Member Form -->
+  <section class="lg:col-span-4">
+    <h2 class="font-serif text-xl font-semibold text-stone-900 mb-4">Add Member Account</h2>
+
+    <form action="/catalog/members/create/" method="post" class="border border-parchment bg-white p-5 space-y-4">
+      <div>
+        <label for="m_fullName" class="block text-xs font-medium text-stone-700 mb-1">Full name</label>
+        <input type="text" name="fullName" id="m_fullName" required placeholder="e.g. Elena Rostova" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-md text-stone-900 focus:outline-none focus:border-forest">
+      </div>
+      <div>
+        <label for="m_username" class="block text-xs font-medium text-stone-700 mb-1">Username</label>
+        <input type="text" name="username" id="m_username" required placeholder="e.g. erostova" class="w-full px-3 py-2 text-sm font-mono bg-white border border-stone-300 rounded-md text-stone-900 focus:outline-none focus:border-forest">
+      </div>
+      <div>
+        <label for="m_email" class="block text-xs font-medium text-stone-700 mb-1">Email</label>
+        <input type="email" name="email" id="m_email" required placeholder="elena@example.com" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-md text-stone-900 focus:outline-none focus:border-forest">
+      </div>
+      <div>
+        <label for="m_password" class="block text-xs font-medium text-stone-700 mb-1">Temporary password</label>
+        <input type="password" name="password" id="m_password" required minlength="4" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-md text-stone-900 focus:outline-none focus:border-forest">
+      </div>
+      <div>
+        <label for="m_role" class="block text-xs font-medium text-stone-700 mb-1">Account role</label>
+        <select name="role" id="m_role" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-md text-stone-900 focus:outline-none focus:border-forest">
+          <option value="member">Member (Borrow &amp; Return)</option>
+          <option value="staff">Librarian (Full Catalog &amp; Circulation)</option>
+        </select>
+      </div>
+      <button type="submit" class="w-full px-4 py-2.5 text-sm font-medium text-white bg-forest rounded-md hover:bg-forest-hover transition-colors cursor-pointer">
+        Create Member
+      </button>
+    </form>
+  </section>
+</div>
+
+<%- include('../partials/footer') %>

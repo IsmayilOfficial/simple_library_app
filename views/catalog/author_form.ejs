@@ -1,31 +1,47 @@
 <%- include('../partials/header') %>
 
-<% if (errors && errors.length > 0) { %>
-  <ul class="text-danger">
-    <% for (const err of errors) { %><li><%= err %></li><% } %>
-  </ul>
-<% } %>
+<div class="max-w-xl">
+  <a href="<%= author.id ? `/catalog/author/${author.id}` : '/catalog/authors/' %>" class="text-xs text-stone-600 hover:text-stone-900 hover:underline underline-offset-4">&larr; Back</a>
 
-<form action="" method="post">
-    <table>
-      <tr>
-        <th><label for="id_first_name">First name:</label></th>
-        <td><input type="text" name="first_name" id="id_first_name" maxlength="100" value="<%= author.first_name || '' %>" required></td>
-      </tr>
-      <tr>
-        <th><label for="id_last_name">Last name:</label></th>
-        <td><input type="text" name="last_name" id="id_last_name" maxlength="100" value="<%= author.last_name || '' %>" required></td>
-      </tr>
-      <tr>
-        <th><label for="id_date_of_birth">Date of birth:</label></th>
-        <td><input type="date" name="date_of_birth" id="id_date_of_birth" value="<%= author.date_of_birth || '' %>"></td>
-      </tr>
-      <tr>
-        <th><label for="id_date_of_death">Died:</label></th>
-        <td><input type="date" name="date_of_death" id="id_date_of_death" value="<%= author.date_of_death || '' %>"></td>
-      </tr>
-    </table>
-    <input type="submit" value="Submit" />
-</form>
+  <p class="text-xs uppercase tracking-widest text-stone-500 mt-6 mb-1">Biographical Record</p>
+  <h1 class="font-serif text-3xl font-semibold text-stone-900 mb-6"><%= isEdit ? 'Edit Author' : 'Add Author' %></h1>
+
+  <% if (errors && errors.length > 0) { %>
+    <div class="mb-6 p-4 border border-red-300 bg-red-50 text-xs text-red-900 space-y-1">
+      <% for (const err of errors) { %><p><%= err %></p><% } %>
+    </div>
+  <% } %>
+
+  <form action="" method="post" class="border border-parchment bg-white p-6 space-y-5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="id_first_name" class="block text-xs font-medium text-stone-700 mb-1.5">First name</label>
+        <input type="text" name="first_name" id="id_first_name" maxlength="100" value="<%= author.first_name || '' %>" required class="w-full px-3.5 py-2 text-sm bg-white border border-stone-300 rounded-md text-stone-900 focus:outline-none focus:border-forest">
+      </div>
+      <div>
+        <label for="id_last_name" class="block text-xs font-medium text-stone-700 mb-1.5">Last name</label>
+        <input type="text" name="last_name" id="id_last_name" maxlength="100" value="<%= author.last_name || '' %>" required class="w-full px-3.5 py-2 text-sm bg-white border border-stone-300 rounded-md text-stone-900 focus:outline-none focus:border-forest">
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div>
+        <label for="id_date_of_birth" class="block text-xs font-medium text-stone-700 mb-1.5">Date of birth</label>
+        <input type="date" name="date_of_birth" id="id_date_of_birth" value="<%= author.date_of_birth || '' %>" class="w-full px-3.5 py-2 text-sm font-mono bg-white border border-stone-300 rounded-md text-stone-900 focus:outline-none focus:border-forest">
+      </div>
+      <div>
+        <label for="id_date_of_death" class="block text-xs font-medium text-stone-700 mb-1.5">Date of death (optional)</label>
+        <input type="date" name="date_of_death" id="id_date_of_death" value="<%= author.date_of_death || '' %>" class="w-full px-3.5 py-2 text-sm font-mono bg-white border border-stone-300 rounded-md text-stone-900 focus:outline-none focus:border-forest">
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3 pt-2">
+      <button type="submit" class="px-5 py-2.5 text-sm font-medium text-white bg-forest rounded-md hover:bg-forest-hover transition-colors cursor-pointer">
+        <%= isEdit ? 'Save Changes' : 'Create Author' %>
+      </button>
+      <a href="<%= author.id ? `/catalog/author/${author.id}` : '/catalog/authors/' %>" class="px-4 py-2.5 text-sm font-medium text-stone-700 border border-stone-300 bg-white rounded-md hover:bg-limestone transition-colors">Cancel</a>
+    </div>
+  </form>
+</div>
 
 <%- include('../partials/footer') %>

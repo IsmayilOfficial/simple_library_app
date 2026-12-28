@@ -1,27 +1,146 @@
 <%- include('../partials/header') %>
 
-<h1>Local Library Home</h1>
+<!-- Editorial Hero Split -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch pb-10 border-b border-parchment">
+  <div class="lg:col-span-6 flex flex-col justify-between py-2">
+    <div>
+      <p class="text-xs uppercase tracking-widest text-stone-500 mb-3">Archival Collection &amp; Lending Desk</p>
+      <h1 class="font-serif text-4xl sm:text-5xl font-semibold tracking-tight text-stone-900 leading-tight mb-5">
+        Curated books, open shelves, effortless lending.
+      </h1>
+      <p class="text-base text-stone-600 leading-relaxed max-w-xl mb-8">
+        Search editions by genre or availability, borrow available copies directly from the catalog, and manage authors, physical copies, and member accounts in one place.
+      </p>
 
-<p>Welcome to <em>LocalLibrary</em>, a very basic Django website developed as a <a href="https://developer.mozilla.org/en-US/docs/Learn/Server-side/Django/Tutorial_local_library_website">tutorial example</a> on the Mozilla Developer Network.</p>
-<p>The tutorial demonstrates how to create a Django skeleton website and application, define URL mappings, views (including Generic List and Detail Views), models and templates.</p>
+      <!-- Inline Search Entry -->
+      <form action="/catalog/books/" method="get" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 max-w-xl mb-6">
+        <label for="home-search" class="sr-only">Search catalog</label>
+        <input
+          id="home-search"
+          type="search"
+          name="q"
+          placeholder="Search by title, author, or ISBN..."
+          class="flex-1 px-4 py-2.5 text-sm bg-white border border-stone-300 rounded-md text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-forest"
+        >
+        <button type="submit" class="px-5 py-2.5 text-sm font-medium text-white bg-forest rounded-md hover:bg-forest-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer">
+          Search Catalog
+        </button>
+      </form>
+    </div>
 
-<h2>UML Models</h2>
-<p>An UML diagram of the site's Django model structure is shown below. </p>
+    <!-- Quick Browse / Staff Utility Links -->
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-stone-600 pt-4 border-t border-parchment">
+      <span>Browse by genre:</span>
+      <% for (const g of genres) { %>
+        <a href="/catalog/books/?genre=<%= g.id %>" class="text-stone-900 hover:text-forest hover:underline underline-offset-4 whitespace-nowrap shrink-0"><%= g.name %></a>
+      <% } %>
+    </div>
+  </div>
 
-<div>
-<img src="/static/images/local_library_model_uml.png" alt="My image" style="width:555px;height:540px;"/>
-</div>
+  <div class="lg:col-span-6">
+    <figure class="h-full flex flex-col">
+      <div class="flex-1 overflow-hidden border border-parchment bg-limestone aspect-video lg:aspect-auto lg:min-h-80">
+        <img
+          src="<%= heroImage %>"
+          alt="Sunlit oak reading room with floor-to-ceiling bookshelves and limestone reading tables"
+          referrerpolicy="no-referrer"
+          class="w-full h-full object-cover"
+        >
+      </div>
+      <figcaption class="text-xs font-serif italic text-stone-500 mt-2">
+        Main Reading Room — Open collection available for 14-day member loans.
+      </figcaption>
+    </figure>
+  </div>
+</section>
 
-<h2>Dynamic content</h2>
+<!-- Full-width 4-Column Collection Metrics Strip -->
+<section aria-label="Library holdings summary" class="grid grid-cols-2 lg:grid-cols-4 gap-6 py-8 border-b border-parchment">
+  <div>
+    <p class="text-xs uppercase tracking-widest text-stone-500 mb-1">Catalog Titles</p>
+    <p class="font-mono tabular-nums text-3xl font-medium text-stone-900"><%= num_books %></p>
+  </div>
+  <div>
+    <p class="text-xs uppercase tracking-widest text-stone-500 mb-1">Physical Copies</p>
+    <p class="font-mono tabular-nums text-3xl font-medium text-stone-900"><%= num_instances %></p>
+  </div>
+  <div>
+    <p class="text-xs uppercase tracking-widest text-stone-500 mb-1">Available Now</p>
+    <p class="font-mono tabular-nums text-3xl font-medium text-forest"><%= num_instances_available %></p>
+  </div>
+  <div>
+    <p class="text-xs uppercase tracking-widest text-stone-500 mb-1">Cataloged Authors</p>
+    <p class="font-mono tabular-nums text-3xl font-medium text-stone-900"><%= num_authors %></p>
+  </div>
+</section>
 
-<p>The library has the following record counts:</p>
-<ul>
-<li><strong>Books:</strong> <%= num_books %></li>
-<li><strong>Copies:</strong> <%= num_instances %></li>
-<li><strong>Copies available:</strong> <%= num_instances_available %></li>
-<li><strong>Authors:</strong> <%= num_authors %></li>
-</ul>
+<% if (user && user.can_mark_returned) { %>
+  <!-- Librarian Workspace Strip -->
+  <section class="py-6 border-b border-parchment flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h2 class="font-serif text-lg font-semibold text-stone-900">Librarian Desk</h2>
+      <p class="text-xs text-stone-600 mt-0.5">
+        <span class="font-mono tabular-nums"><%= num_on_loan %></span> active loans
+        <span aria-hidden="true">·</span>
+        <span class="font-mono tabular-nums <%= num_overdue > 0 ? 'text-red-800 font-medium' : '' %>"><%= num_overdue %></span> overdue
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      <a href="/catalog/book/create/" class="px-4 py-2 text-xs font-medium text-white bg-forest rounded-md hover:bg-forest-hover transition-colors whitespace-nowrap shrink-0">Add Book</a>
+      <a href="/catalog/author/create/" class="px-4 py-2 text-xs font-medium text-stone-900 border border-stone-300 bg-white rounded-md hover:bg-limestone transition-colors whitespace-nowrap shrink-0">Add Author</a>
+      <a href="/catalog/borrowed/" class="px-4 py-2 text-xs font-medium text-stone-900 border border-stone-300 bg-white rounded-md hover:bg-limestone transition-colors whitespace-nowrap shrink-0">Circulation Desk</a>
+      <a href="/catalog/members/" class="px-4 py-2 text-xs font-medium text-stone-900 border border-stone-300 bg-white rounded-md hover:bg-limestone transition-colors whitespace-nowrap shrink-0">Manage Members</a>
+    </div>
+  </section>
+<% } %>
 
-You have visited this page <%= num_visits %> times.
+<!-- Featured Holdings Grid -->
+<section class="pt-10">
+  <div class="flex items-end justify-between gap-4 mb-6">
+    <div>
+      <p class="text-xs uppercase tracking-widest text-stone-500 mb-1">Selected Acquisitions</p>
+      <h2 class="font-serif text-2xl font-semibold text-stone-900">Featured Editions</h2>
+    </div>
+    <a href="/catalog/books/" class="text-sm font-medium text-forest hover:underline underline-offset-4 whitespace-nowrap shrink-0">
+      View all books &rarr;
+    </a>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+    <% for (const book of featuredBooks) { %>
+      <article class="flex flex-col border border-parchment bg-white p-4 hover:border-stone-400 transition-colors">
+        <a href="/catalog/book/<%= book.id %>" class="block aspect-[3/4] bg-limestone border border-parchment overflow-hidden mb-4">
+          <% if (book.coverImage) { %>
+            <img src="<%= book.coverImage %>" alt="Hardcover edition of <%= book.title %>" referrerpolicy="no-referrer" class="w-full h-full object-cover">
+          <% } else { %>
+            <div class="w-full h-full p-4 flex flex-col justify-between bg-limestone">
+              <span class="font-mono text-[11px] uppercase tracking-widest text-stone-500"><%= book.genreDisplay %></span>
+              <span class="font-serif text-lg font-semibold text-stone-900 leading-snug"><%= book.title %></span>
+              <span class="text-xs text-stone-600"><%= book.authorName %></span>
+            </div>
+          <% } %>
+        </a>
+        <div class="flex-1 flex flex-col justify-between">
+          <div>
+            <h3 class="font-serif text-base font-semibold text-stone-900 leading-snug mb-1">
+              <a href="/catalog/book/<%= book.id %>" class="hover:text-forest hover:underline underline-offset-4"><%= book.title %></a>
+            </h3>
+            <p class="text-xs text-stone-600 mb-3"><%= book.authorName %></p>
+          </div>
+          <div class="pt-3 border-t border-parchment flex items-center justify-between text-xs">
+            <span class="text-stone-500 truncate"><%= book.genreDisplay %></span>
+            <span class="font-mono tabular-nums whitespace-nowrap shrink-0 <%= book.availableCopies > 0 ? 'text-forest font-medium' : 'text-stone-500' %>">
+              <%= book.availableCopies %>/<%= book.totalCopies %> avail
+            </span>
+          </div>
+        </div>
+      </article>
+    <% } %>
+  </div>
+
+  <p class="mt-10 text-xs text-stone-500 font-mono tabular-nums">
+    Session visits: <%= num_visits %>
+  </p>
+</section>
 
 <%- include('../partials/footer') %>

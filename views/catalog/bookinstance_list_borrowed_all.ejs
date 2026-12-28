@@ -1,19 +1,73 @@
 <%- include('../partials/header') %>
 
-    <h1>All Borrowed Books</h1>
+<div class="pb-6 border-b border-parchment flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+  <div>
+    <p class="text-xs uppercase tracking-widest text-stone-500 mb-1">Staff Workspace</p>
+    <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-stone-900">Circulation Desk</h1>
+  </div>
 
-    <% if (bookinstance_list && bookinstance_list.length > 0) { %>
-    <ul>
+  <!-- Sub-navigation segmented control for Staff Workspace -->
+  <div class="flex items-center gap-1 p-1 bg-limestone border border-parchment rounded-md self-start sm:self-auto">
+    <a href="/catalog/borrowed/" class="px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 <%= !overdueOnly ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-600 hover:text-stone-900' %>">
+      All Loans
+    </a>
+    <a href="/catalog/borrowed/?overdue=1" class="px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 <%= overdueOnly ? 'bg-white text-stone-900 shadow-xs' : 'text-stone-600 hover:text-stone-900' %>">
+      Overdue Only
+    </a>
+    <a href="/catalog/members/" class="px-3 py-1.5 text-xs font-medium rounded text-stone-600 hover:text-stone-900 transition-colors whitespace-nowrap shrink-0">
+      Member Accounts
+    </a>
+  </div>
+</div>
 
-      <% for (const bookinst of bookinstance_list) { %>
-      <li class="<%= bookinst.is_overdue ? 'text-danger' : '' %>">
-        <a href="/catalog/book/<%= bookinst.book ? bookinst.book.id : '' %>"><%= bookinst.book ? bookinst.book.title : 'Unknown Book' %></a> (<%= bookinst.due_back %>) <% if (user && user.is_staff) { %>- <%= bookinst.borrower %><% } %> <% if (user && user.can_mark_returned) { %>- <a href="/catalog/book/<%= bookinst.id %>/renew/">Renew</a><% } %>
-      </li>
-      <% } %>
-    </ul>
-
-    <% } else { %>
-      <p>There are no books borrowed.</p>
-    <% } %>
+<% if (bookinstance_list && bookinstance_list.length > 0) { %>
+  <div class="mt-6 border border-parchment bg-white overflow-x-auto">
+    <table class="w-full text-left border-collapse text-sm">
+      <thead>
+        <tr class="border-b border-parchment bg-limestone/60 text-xs uppercase tracking-wider text-stone-600">
+          <th class="py-3 px-4 font-medium">Title &amp; Imprint</th>
+          <th class="py-3 px-4 font-medium">Borrower</th>
+          <th class="py-3 px-4 font-medium">Due Back</th>
+          <th class="py-3 px-4 font-medium text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-parchment">
+        <% for (const bookinst of bookinstance_list) { %>
+          <tr class="hover:bg-limestone/30 transition-colors">
+            <td class="py-4 px-4">
+              <a href="/catalog/book/<%= bookinst.book ? bookinst.book.id : '' %>" class="font-serif font-semibold text-stone-900 hover:text-forest hover:underline underline-offset-4">
+                <%= bookinst.book ? bookinst.book.title : 'Unknown Book' %>
+              </a>
+              <p class="text-xs text-stone-500 mt-0.5"><%= bookinst.imprint %></p>
+            </td>
+            <td class="py-4 px-4 text-xs text-stone-700">
+              <%= bookinst.borrowerDisplay || 'Unassigned' %>
+            </td>
+            <td class="py-4 px-4 font-mono tabular-nums text-xs <%= bookinst.is_overdue ? 'text-red-800 font-medium' : 'text-stone-700' %>">
+              <%= bookinst.due_back %><%= bookinst.is_overdue ? ' · Overdue' : '' %>
+            </td>
+            <td class="py-4 px-4 text-right">
+              <div class="inline-flex items-center gap-2">
+                <a href="/catalog/book/<%= bookinst.id %>/renew/" class="px-3 py-1.5 text-xs font-medium text-stone-900 border border-stone-300 bg-white rounded-md hover:bg-limestone whitespace-nowrap shrink-0">
+                  Renew
+                </a>
+                <form action="/catalog/copy/<%= bookinst.id %>/return/" method="post" class="inline">
+                  <input type="hidden" name="next" value="/catalog/borrowed/<%= overdueOnly ? '?overdue=1' : '' %>">
+                  <button type="submit" class="px-3 py-1.5 text-xs font-medium text-white bg-forest rounded-md hover:bg-forest-hover whitespace-nowrap shrink-0 cursor-pointer">
+                    Mark Returned
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+<% } else { %>
+  <div class="mt-8 border border-parchment bg-limestone/60 p-10 text-center text-sm text-stone-600">
+    <%= overdueOnly ? 'No overdue books right now.' : 'No books are currently checked out.' %>
+  </div>
+<% } %>
 
 <%- include('../partials/footer') %>

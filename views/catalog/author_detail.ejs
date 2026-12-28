@@ -1,18 +1,49 @@
 <%- include('../partials/header') %>
 
-<h1>Author: <%= author.fullName %></h1>
-<p><%= author.date_of_birth || 'None' %> - <% if (author.date_of_death) { %><%= author.date_of_death %><% } %></p>
-
-<div style="margin-left:20px;margin-top:20px">
-<h4>Books</h4>
-
-<dl>
-<% for (const book of author.books) { %>
-  <dt><a href="/catalog/book/<%= book.id %>"><%= book.title %></a> (<%= book.instanceCount %>)</dt>
-  <dd><%= book.summary %></dd>
-<% } %>
-</dl>
-
+<div class="mb-6 flex items-center justify-between gap-4 text-xs text-stone-600">
+  <a href="/catalog/authors/" class="hover:text-stone-900 hover:underline underline-offset-4">&larr; Back to Authors</a>
+  <% if (user && user.can_mark_returned) { %>
+    <div class="flex items-center gap-3">
+      <a href="/catalog/author/<%= author.id %>/update/" class="px-3.5 py-1.5 font-medium text-stone-900 border border-stone-300 bg-white rounded-md hover:bg-limestone transition-colors whitespace-nowrap shrink-0">Edit Author</a>
+      <a href="/catalog/author/<%= author.id %>/delete/" class="px-3.5 py-1.5 font-medium text-red-800 border border-red-300 bg-white rounded-md hover:bg-red-50 transition-colors whitespace-nowrap shrink-0">Delete Author</a>
+    </div>
+  <% } %>
 </div>
+
+<section class="pb-8 border-b border-parchment">
+  <p class="text-xs uppercase tracking-widest text-stone-500 mb-2">Author Monograph</p>
+  <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-stone-900 mb-2"><%= author.fullName %></h1>
+  <p class="text-sm font-mono tabular-nums text-stone-600">
+    <%= author.date_of_birth || 'Birth date unlisted' %> – <%= author.date_of_death || 'Living' %>
+  </p>
+</section>
+
+<section class="pt-8">
+  <h2 class="font-serif text-2xl font-semibold text-stone-900 mb-5">Works in Collection</h2>
+
+  <% if (author.books && author.books.length > 0) { %>
+    <div class="border border-parchment bg-white divide-y divide-parchment">
+      <% for (const book of author.books) { %>
+        <div class="p-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div class="max-w-2xl">
+            <h3 class="font-serif text-xl font-semibold text-stone-900 mb-1.5">
+              <a href="/catalog/book/<%= book.id %>" class="hover:text-forest hover:underline underline-offset-4"><%= book.title %></a>
+            </h3>
+            <p class="text-sm text-stone-600 leading-relaxed"><%= book.summary %></p>
+          </div>
+          <div class="text-xs font-mono tabular-nums text-stone-600 whitespace-nowrap shrink-0">
+            <span class="<%= book.availableCount > 0 ? 'text-forest font-medium' : '' %>"><%= book.availableCount %> available</span>
+            <span aria-hidden="true"> / </span>
+            <span><%= book.instanceCount %> copies</span>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  <% } else { %>
+    <div class="border border-parchment bg-limestone/60 p-8 text-sm text-stone-600">
+      No books by this author are currently in the catalog.
+    </div>
+  <% } %>
+</section>
 
 <%- include('../partials/footer') %>

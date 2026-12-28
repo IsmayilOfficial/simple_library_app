@@ -1,21 +1,68 @@
 <%- include('../partials/header') %>
 
-<h1>Author List</h1>
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-parchment">
+  <div>
+    <p class="text-xs uppercase tracking-widest text-stone-500 mb-1">Biographical Index</p>
+    <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-stone-900">Authors</h1>
+  </div>
+  <% if (user && user.can_mark_returned) { %>
+    <a href="/catalog/author/create/" class="px-4 py-2 text-xs font-medium text-white bg-forest rounded-md hover:bg-forest-hover transition-colors whitespace-nowrap shrink-0">
+      Add Author
+    </a>
+  <% } %>
+</div>
+
+<form action="/catalog/authors/" method="get" class="py-6 border-b border-parchment flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+  <label for="author-q" class="sr-only">Search authors</label>
+  <input
+    id="author-q"
+    type="search"
+    name="q"
+    value="<%= q %>"
+    placeholder="Filter authors by name..."
+    class="flex-1 max-w-md px-3.5 py-2 text-sm bg-white border border-stone-300 rounded-md text-stone-900 placeholder:text-stone-400 focus:outline-none focus:border-forest"
+  >
+  <div class="flex items-center gap-2">
+    <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-forest rounded-md hover:bg-forest-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer">
+      Filter
+    </button>
+    <% if (q) { %>
+      <a href="/catalog/authors/" class="px-3 py-2 text-xs font-medium text-stone-700 border border-stone-300 bg-white rounded-md hover:bg-limestone whitespace-nowrap shrink-0">Reset</a>
+    <% } %>
+  </div>
+</form>
+
+<div class="py-4 text-xs text-stone-600 font-mono tabular-nums">
+  <%= totalMatches %> <%= totalMatches === 1 ? 'author' : 'authors' %>
+</div>
 
 <% if (author_list && author_list.length > 0) { %>
-  <ul>
-
-  <% for (const author of author_list) { %>
-    <li>
-      <a href="/catalog/author/<%= author.id %>">
-      <%= author.fullName %> (<%= author.date_of_birth || 'None' %> - <% if (author.date_of_death) { %><%= author.date_of_death %><% } %>)
-      </a>
-    </li>
-  <% } %>
-
- </ul>
+  <div class="border border-parchment bg-white divide-y divide-parchment">
+    <% for (const author of author_list) { %>
+      <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-limestone/40 transition-colors">
+        <div>
+          <h2 class="font-serif text-lg font-semibold text-stone-900">
+            <a href="/catalog/author/<%= author.id %>" class="hover:text-forest hover:underline underline-offset-4"><%= author.fullName %></a>
+          </h2>
+          <p class="text-xs text-stone-600 font-mono tabular-nums mt-1">
+            <%= author.date_of_birth || 'Unknown birth' %> – <%= author.date_of_death || 'Present' %>
+            <span aria-hidden="true"> · </span>
+            <%= author.bookCount %> <%= author.bookCount === 1 ? 'cataloged work' : 'cataloged works' %>
+          </p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <a href="/catalog/author/<%= author.id %>" class="text-xs font-medium text-forest hover:underline underline-offset-4 whitespace-nowrap shrink-0">View profile &rarr;</a>
+          <% if (user && user.can_mark_returned) { %>
+            <a href="/catalog/author/<%= author.id %>/update/" class="px-3 py-1.5 text-xs font-medium text-stone-900 border border-stone-300 bg-white rounded-md hover:bg-limestone whitespace-nowrap shrink-0">Edit</a>
+          <% } %>
+        </div>
+      </div>
+    <% } %>
+  </div>
 <% } else { %>
-  <p>There are no authors available.</p>
+  <div class="border border-parchment bg-limestone/60 p-10 text-center text-sm text-stone-600">
+    No authors match your search.
+  </div>
 <% } %>
 
 <%- include('../partials/footer') %>

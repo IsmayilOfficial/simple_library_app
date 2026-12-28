@@ -1,19 +1,51 @@
 <%- include('../partials/header') %>
 
-    <h1>Borrowed books</h1>
+<div class="pb-6 border-b border-parchment flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+  <div>
+    <p class="text-xs uppercase tracking-widest text-stone-500 mb-1">Member Account</p>
+    <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-stone-900">My Borrowed Books</h1>
+  </div>
+  <a href="/catalog/books/?status=a" class="px-4 py-2 text-xs font-medium text-white bg-forest rounded-md hover:bg-forest-hover transition-colors whitespace-nowrap shrink-0">
+    Browse Available Books
+  </a>
+</div>
 
-    <% if (bookinstance_list && bookinstance_list.length > 0) { %>
-    <ul>
+<% if (bookinstance_list && bookinstance_list.length > 0) { %>
+  <div class="mt-6 border border-parchment bg-white divide-y divide-parchment">
+    <% for (const bookinst of bookinstance_list) { %>
+      <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-serif text-lg font-semibold text-stone-900">
+            <a href="/catalog/book/<%= bookinst.book ? bookinst.book.id : '' %>" class="hover:text-forest hover:underline underline-offset-4">
+              <%= bookinst.book ? bookinst.book.title : 'Unknown Book' %>
+            </a>
+          </h2>
+          <p class="text-xs text-stone-600 mt-1">
+            <span><%= bookinst.authorName %></span>
+            <span aria-hidden="true"> · </span>
+            <span><%= bookinst.imprint %></span>
+            <span aria-hidden="true"> · </span>
+            <span class="font-mono tabular-nums <%= bookinst.is_overdue ? 'text-red-800 font-medium' : 'text-stone-700' %>">
+              Due <%= bookinst.due_back %><%= bookinst.is_overdue ? ' (Overdue)' : '' %>
+            </span>
+          </p>
+        </div>
 
-      <% for (const bookinst of bookinstance_list) { %>
-      <li class="<%= bookinst.is_overdue ? 'text-danger' : '' %>">
-        <a href="/catalog/book/<%= bookinst.book ? bookinst.book.id : '' %>"><%= bookinst.book ? bookinst.book.title : 'Unknown Book' %></a> (<%= bookinst.due_back %>)
-      </li>
-      <% } %>
-    </ul>
-
-    <% } else { %>
-      <p>There are no books borrowed.</p>
+        <form action="/catalog/copy/<%= bookinst.id %>/return/" method="post" class="shrink-0">
+          <input type="hidden" name="next" value="/catalog/mybooks/">
+          <button type="submit" class="px-4 py-2 text-xs font-medium text-stone-900 border border-stone-300 bg-limestone rounded-md hover:bg-parchment transition-colors whitespace-nowrap shrink-0 cursor-pointer">
+            Return Book
+          </button>
+        </form>
+      </div>
     <% } %>
+  </div>
+<% } else { %>
+  <div class="mt-8 border border-parchment bg-limestone/60 p-10 text-center">
+    <h2 class="font-serif text-xl font-semibold text-stone-900 mb-2">No active loans</h2>
+    <p class="text-sm text-stone-600 mb-5">You currently have no books checked out. Browse available titles to borrow a copy.</p>
+    <a href="/catalog/books/?status=a" class="inline-block px-4 py-2 text-xs font-medium text-white bg-forest rounded-md hover:bg-forest-hover transition-colors">Find a Book</a>
+  </div>
+<% } %>
 
 <%- include('../partials/footer') %>

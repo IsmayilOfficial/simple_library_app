@@ -1,11 +1,19 @@
 <%- include('../partials/header') %>
 
-<h1>Delete Author</h1>
+<div class="max-w-lg border border-parchment bg-white p-8">
+  <p class="text-xs uppercase tracking-widest text-red-800 mb-2">Confirm Removal</p>
+  <h1 class="font-serif text-3xl font-semibold text-stone-900 mb-3">Delete Author</h1>
+  <p class="text-sm text-stone-700 leading-relaxed mb-6">
+    Are you sure you want to delete <strong><%= author.fullName %></strong>?
+    <% if (bookCount > 0) { %>
+      Their <span class="font-mono tabular-nums"><%= bookCount %></span> cataloged <%= bookCount === 1 ? 'book' : 'books' %> will remain in the catalog marked as Unknown Author.
+    <% } %>
+  </p>
 
-<p>Are you sure you want to delete the author: <%= author.fullName %>?</p>
-
-<form action="" method="POST">
-  <input type="submit" value="Yes, delete." />
-</form>
+  <form action="" method="POST" class="flex items-center gap-3">
+    <button type="submit" class="px-5 py-2.5 text-sm font-medium text-white bg-red-800 rounded-md hover:bg-red-900 transition-colors cursor-pointer">Delete Author</button>
+    <a href="/catalog/author/<%= author.id %>" class="px-4 py-2.5 text-sm font-medium text-stone-700 border border-stone-300 bg-white rounded-md hover:bg-limestone transition-colors">Cancel</a>
+  </form>
+</div>
 
 <%- include('../partials/footer') %>

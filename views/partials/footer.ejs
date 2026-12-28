@@ -1,22 +1,38 @@
   <% if (is_paginated && page_obj) { %>
-    <div class="pagination">
-      <span class="page-links">
+    <nav aria-label="Pagination" class="mt-10 pt-6 border-t border-parchment flex items-center justify-between text-sm">
+      <div class="font-mono tabular-nums text-xs text-stone-600">
+        Page <%= page_obj.number %> of <%= page_obj.paginator.num_pages %>
+      </div>
+      <div class="flex items-center gap-3">
         <% if (page_obj.has_previous) { %>
-          <a href="<%= requestPath %>?page=<%= page_obj.previous_page_number %>">previous</a>
+          <a href="<%= requestPath %>?page=<%= page_obj.previous_page_number %>" class="px-4 py-2 border border-stone-300 bg-white text-stone-900 rounded-md hover:bg-limestone transition-colors whitespace-nowrap shrink-0">Previous</a>
         <% } %>
-        <span class="page-current">
-          Page <%= page_obj.number %> of <%= page_obj.paginator.num_pages %>.
-        </span>
         <% if (page_obj.has_next) { %>
-          <a href="<%= requestPath %>?page=<%= page_obj.next_page_number %>">next</a>
+          <a href="<%= requestPath %>?page=<%= page_obj.next_page_number %>" class="px-4 py-2 border border-stone-300 bg-white text-stone-900 rounded-md hover:bg-limestone transition-colors whitespace-nowrap shrink-0">Next</a>
         <% } %>
-      </span>
-    </div>
+      </div>
+    </nav>
   <% } %>
+</main>
 
+<footer class="border-t border-parchment bg-limestone/60 mt-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-8 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-stone-600">
+    <div class="flex items-center gap-3">
+      <span class="font-serif text-sm text-stone-900">Local Library</span>
+      <span aria-hidden="true">·</span>
+      <span>Reading Room &amp; Circulation Catalog</span>
+    </div>
+    <div class="flex items-center gap-5">
+      <a href="/catalog/books/" class="hover:text-stone-900 hover:underline underline-offset-4">Browse Catalog</a>
+      <a href="/catalog/authors/" class="hover:text-stone-900 hover:underline underline-offset-4">Authors</a>
+      <% if (user && user.can_mark_returned) { %>
+        <a href="/catalog/members/" class="hover:text-stone-900 hover:underline underline-offset-4">Members</a>
+      <% } else if (!user) { %>
+        <a href="/accounts/register/" class="hover:text-stone-900 hover:underline underline-offset-4">Create Member Account</a>
+      <% } %>
+    </div>
   </div>
-</div>
+</footer>
 
-</div>
 </body>
 </html>

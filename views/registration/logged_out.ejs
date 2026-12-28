@@ -1,7 +1,13 @@
 <%- include('../partials/header') %>
 
-<p>Logged out!</p>
-
-<a href="/accounts/login/">Click here to login again.</a>
+<div class="max-w-md mx-auto border border-parchment bg-white p-8">
+  <p class="text-xs uppercase tracking-widest text-stone-500 mb-2">Session Ended</p>
+  <h1 class="font-serif text-2xl font-semibold text-stone-900 mb-3">You have signed out</h1>
+  <p class="text-sm text-stone-600 mb-6">Thank you for visiting the reading room.</p>
+  <div class="flex items-center gap-3">
+    <a href="/accounts/login/" class="px-4 py-2 text-xs font-medium text-white bg-forest rounded-md hover:bg-forest-hover transition-colors">Sign In Again</a>
+    <a href="/catalog/" class="px-4 py-2 text-xs font-medium text-stone-700 border border-stone-300 bg-white rounded-md hover:bg-limestone transition-colors">Browse Catalog</a>
+  </div>
+</div>
 
 <%- include('../partials/footer') %>

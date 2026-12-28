@@ -6,15 +6,22 @@ import { accountsRouter } from './src/routes/accounts.js';
 
 export interface SessionUser {
   username: string;
+  fullName: string;
   email: string;
   is_staff: boolean;
   can_mark_returned: boolean;
+}
+
+export interface FlashMessage {
+  type: 'success' | 'error';
+  text: string;
 }
 
 declare module 'express-session' {
   interface SessionData {
     user?: SessionUser | null;
     num_visits?: number;
+    flash?: FlashMessage | null;
   }
 }
 
@@ -45,10 +52,15 @@ app.use((req, res, next) => {
   res.locals.requestPath = req.originalUrl.split('?')[0] || '/';
   res.locals.is_paginated = false;
   res.locals.page_obj = null;
+  res.locals.flash = req.session.flash ?? null;
+  if (req.session.flash) {
+    delete req.session.flash;
+  }
   next();
 });
 
 app.use('/static', express.static(path.join(process.cwd(), 'public')));
+app.use('/assets/images', express.static(path.join(process.cwd(), 'src/assets/images')));
 
 app.get('/', (_req, res) => {
   res.redirect('/catalog/');
@@ -58,7 +70,7 @@ app.use('/catalog', catalogRouter);
 app.use('/accounts', accountsRouter);
 
 app.use('/admin', (_req, res) => {
-  res.status(501).json({ error: 'Not yet migrated' });
+  res.redirect('/catalog/borrowed/');
 });
 
 app.listen(PORT, '0.0.0.0', () => {
