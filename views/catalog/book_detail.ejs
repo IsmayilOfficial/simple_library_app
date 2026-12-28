@@ -1,0 +1,24 @@
+<%- include('../partials/header') %>
+
+<h1>Title: <%= book.title %></h1>
+
+<p><strong>Author:</strong> <% if (book.author) { %><a href="/catalog/author/<%= book.author.id %>"><%= book.authorName %></a><% } else { %>Unknown<% } %></p>
+<p><strong>Summary:</strong> <%= book.summary %></p>
+<p><strong>ISBN:</strong> <%= book.isbn %></p>
+<p><strong>Language:</strong> <%= book.languageName %></p>
+<p><strong>Genre:</strong> <%= book.genreDisplay %></p>
+
+<div style="margin-left:20px;margin-top:20px">
+<h4>Copies</h4>
+
+<% for (const copy of book.copies) { %>
+<hr>
+<p class="<%= copy.status === 'a' ? 'text-success' : (copy.status === 'd' ? 'text-danger' : 'text-warning') %>"><%= copy.statusDisplay %></p>
+<% if (copy.status !== 'a') { %><p><strong>Due to be returned:</strong> <%= copy.due_back || 'N/A' %></p><% } %>
+<p><strong>Imprint:</strong> <%= copy.imprint %></p>
+<p class="text-muted"><strong>Id:</strong> <%= copy.id %></p>
+
+<% } %>
+</div>
+
+<%- include('../partials/footer') %>

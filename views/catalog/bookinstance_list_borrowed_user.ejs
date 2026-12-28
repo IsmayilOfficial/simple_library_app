@@ -1,0 +1,19 @@
+<%- include('../partials/header') %>
+
+    <h1>Borrowed books</h1>
+
+    <% if (bookinstance_list && bookinstance_list.length > 0) { %>
+    <ul>
+
+      <% for (const bookinst of bookinstance_list) { %>
+      <li class="<%= bookinst.is_overdue ? 'text-danger' : '' %>">
+        <a href="/catalog/book/<%= bookinst.book ? bookinst.book.id : '' %>"><%= bookinst.book ? bookinst.book.title : 'Unknown Book' %></a> (<%= bookinst.due_back %>)
+      </li>
+      <% } %>
+    </ul>
+
+    <% } else { %>
+      <p>There are no books borrowed.</p>
+    <% } %>
+
+<%- include('../partials/footer') %>

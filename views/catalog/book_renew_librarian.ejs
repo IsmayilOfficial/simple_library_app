@@ -1,0 +1,23 @@
+<%- include('../partials/header') %>
+
+    <h1>Renew: <%= book_instance.book ? book_instance.book.title : 'Unknown Book' %></h1>
+    <p>Borrower: <%= book_instance.borrower || 'None' %></p>
+    <p<% if (book_instance.is_overdue) { %> class="text-danger"<% } %>>Due date: <%= book_instance.due_back || 'None' %></p>
+
+    <form action="" method="post">
+        <table>
+          <tr>
+            <th><label for="id_renewal_date">Renewal date:</label></th>
+            <td>
+              <% if (error) { %>
+                <ul class="errorlist text-danger"><li><%= error %></li></ul>
+              <% } %>
+              <input type="date" name="renewal_date" id="id_renewal_date" value="<%= renewal_date %>" required>
+              <br><span class="helptext">Enter a date between now and 4 weeks (default 3).</span>
+            </td>
+          </tr>
+        </table>
+        <input type="submit" value="Submit" />
+    </form>
+
+<%- include('../partials/footer') %>

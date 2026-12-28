@@ -1,0 +1,59 @@
+<%- include('../partials/header') %>
+
+<% if (errors && errors.length > 0) { %>
+  <ul class="text-danger">
+    <% for (const err of errors) { %><li><%= err %></li><% } %>
+  </ul>
+<% } %>
+
+<form action="" method="post">
+    <table>
+      <tr>
+        <th><label for="id_title">Title:</label></th>
+        <td><input type="text" name="title" id="id_title" maxlength="200" value="<%= book.title || '' %>" required></td>
+      </tr>
+      <tr>
+        <th><label for="id_author">Author:</label></th>
+        <td>
+          <select name="author" id="id_author">
+            <option value="">---------</option>
+            <% for (const a of authors) { %>
+              <option value="<%= a.id %>" <%= book.authorId === a.id ? 'selected' : '' %>><%= a.last_name %>, <%= a.first_name %></option>
+            <% } %>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <th><label for="id_summary">Summary:</label></th>
+        <td><textarea name="summary" id="id_summary" cols="40" rows="5" maxlength="1000" required><%= book.summary || '' %></textarea></td>
+      </tr>
+      <tr>
+        <th><label for="id_isbn">ISBN:</label></th>
+        <td><input type="text" name="isbn" id="id_isbn" maxlength="13" value="<%= book.isbn || '' %>" required></td>
+      </tr>
+      <tr>
+        <th><label for="id_genre">Genre:</label></th>
+        <td>
+          <select name="genre" id="id_genre" multiple>
+            <% for (const g of genres) { %>
+              <option value="<%= g.id %>" <%= (book.genreIds || []).includes(g.id) ? 'selected' : '' %>><%= g.name %></option>
+            <% } %>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <th><label for="id_language">Language:</label></th>
+        <td>
+          <select name="language" id="id_language">
+            <option value="">---------</option>
+            <% for (const l of languages) { %>
+              <option value="<%= l.id %>" <%= book.languageId === l.id ? 'selected' : '' %>><%= l.name %></option>
+            <% } %>
+          </select>
+        </td>
+      </tr>
+    </table>
+    <input type="submit" value="Submit" />
+</form>
+
+<%- include('../partials/footer') %>

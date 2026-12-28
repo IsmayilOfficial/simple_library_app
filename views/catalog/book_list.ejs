@@ -1,0 +1,20 @@
+<%- include('../partials/header') %>
+
+    <h1>Book List</h1>
+
+    <% if (book_list && book_list.length > 0) { %>
+    <ul>
+
+      <% for (const book of book_list) { %>
+      <li>
+        <a href="/catalog/book/<%= book.id %>"><%= book.title %></a> (<%= book.authorName %>)
+      </li>
+      <% } %>
+
+    </ul>
+
+    <% } else { %>
+      <p>There are no books in the library.</p>
+    <% } %>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,21 @@
+<%- include('../partials/header') %>
+
+<h1>Author List</h1>
+
+<% if (author_list && author_list.length > 0) { %>
+  <ul>
+
+  <% for (const author of author_list) { %>
+    <li>
+      <a href="/catalog/author/<%= author.id %>">
+      <%= author.fullName %> (<%= author.date_of_birth || 'None' %> - <% if (author.date_of_death) { %><%= author.date_of_death %><% } %>)
+      </a>
+    </li>
+  <% } %>
+
+ </ul>
+<% } else { %>
+  <p>There are no authors available.</p>
+<% } %>
+
+<%- include('../partials/footer') %>
